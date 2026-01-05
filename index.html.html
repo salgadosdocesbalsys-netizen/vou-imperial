@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOU - Casa Imperial</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@200;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #FFD700;
+            --gold-dark: #B8860B;
+            --bg: #050a0f;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 215, 0, 0.2);
+            --error: #ff4444;
+            --warning: #ffa500;
+            --whatsapp: #25D366;
+            --ai-glow: #00f2ff;
+        }
+
+        body {
+            background: var(--bg);
+            background-image: radial-gradient(circle at 20% 30%, rgba(20, 35, 50, 0.8) 0%, transparent 40%);
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        #sidebar {
+            width: 260px;
+            background: rgba(0, 0, 0, 0.6);
+            border-right: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .brand h1 {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            text-align: center;
+            letter-spacing: 4px;
+            font-size: 1.4rem;
+            margin: 0;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+
+        nav { margin-top: 40px; flex: 1; }
+        .menu-item {
+            padding: 15px;
+            margin: 5px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+            border-left: 3px solid transparent;
+        }
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255, 215, 0, 0.1);
+            color: var(--gold);
+            border-left: 3px solid var(--gold);
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            background: url('https://www.transparenttextures.com/patterns/dark-matter.png');
+        }
+
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+
+        h2 { font-family: 'Cinzel', serif; color: var(--gold); margin-bottom: 25px; letter-spacing: 2px; }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* Form Estilizado */
+        .form-row { display: flex; gap: 10px; margin-bottom: 15px; }
+        .form-group { margin-bottom: 15px; flex: 1; }
+        label { display: block; font-size: 0.65rem; color: var(--gold); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            box-sizing: border-box;
+            font-size: 0.9rem;
+        }
+        
+        select option {
+            background-color: #fff;
+            color: #000;
+        }
+
+        input:focus, select:focus { outline: none; border-color: var(--gold); background: rgba(255,255,255,0.08); }
+
+        .btn-save {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, var(--gold-dark), var(--gold));
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+            color: #000;
+        }
+        .btn-save:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4); }
+
+        .btn-ia {
+            background: linear-gradient(45deg, #6a11cb, #2575fc);
+            color: white;
+            margin-top: 10px;
+        }
+
+        /* Estilos de Listas e Cards */
+        .client-card, .prato-card, .estoque-card, .moto-card {
+            background: rgba(255,255,255,0.02);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid var(--gold-dark);
+            transition: 0.3s;
+        }
+
+        /* Status de Estoque e Motoboy */
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .status-ok { background: rgba(0, 255, 0, 0.2); color: #00ff00; }
+        .status-low { background: rgba(255, 165, 0, 0.2); color: #ffa500; animation: blink 1.5s infinite; }
+        .status-critical { background: rgba(255, 0, 0, 0.2); color: #ff0000; animation: blink 0.8s infinite; }
+
+        @keyframes blink { 50% { opacity: 0.5; } }
+
+        /* Outros estilos */
+        .actions { display: flex; gap: 10px; }
+        .btn-edit { background: none; border: 1px solid var(--gold); color: var(--gold); padding: 8px 15px; border-radius: 6px; cursor: pointer; }
+        .btn-del { background: none; border: 1px solid var(--error); color: var(--error); padding: 8px 15px; border-radius: 6px; cursor: pointer; }
+        .btn-whatsapp { background: var(--whatsapp); color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; text-decoration: none; font-size: 0.8rem; font-weight: bold; }
+
+        #busca, #busca-prato, #busca-estoque, #busca-moto { margin-bottom: 20px; border-radius: 30px; padding-left: 20px; border: 1px solid var(--gold-dark); }
+        
+        .alert-aniv, .alert-stock {
+            background: linear-gradient(90deg, rgba(255, 215, 0, 0.1), transparent);
+            border-left: 4px solid var(--gold);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            display: none;
+            animation: pulse 2s infinite;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 10px; }
+
+        /* Estilos Nova Página Disparo */
+        .status-robot {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(0, 242, 255, 0.05);
+            border: 1px solid var(--ai-glow);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .pulse-ai {
+            width: 12px;
+            height: 12px;
+            background: var(--ai-glow);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--ai-glow);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="sidebar">
+        <div class="brand">
+            <h1>CASA IMPERIAL</h1>
+            <div style="font-size: 0.6rem; text-align:center; letter-spacing: 3px; color: #fff; opacity: 0.6;">SISTEMA VOU</div>
+        </div>
+        <nav>
+            <div class="menu-item" onclick="showSection('painel')">Painel Principal</div>
+            <div class="menu-item active" id="menu-clientes" onclick="showSection('clientes')">Clientes VIP</div>
+            <div class="menu-item" id="menu-cardapio" onclick="showSection('cardapio')">Cardápio Real</div>
+            <div class="menu-item" id="menu-pedidos" onclick="showSection('pedidos')">Pedidos Ativos</div>
+            <div class="menu-item" id="menu-estoque" onclick="showSection('estoque')">Estoque</div>
+            <div class="menu-item" id="menu-motoboy" onclick="showSection('motoboy')">Mensageiros (Motoboys)</div>
+            <div class="menu-item" id="menu-marketing" onclick="showSection('marketing')">Marketing IA</div>
+            <div class="menu-item" id="menu-disparo" onclick="showSection('disparo')">Disparo Automático</div>
+            <div class="menu-item">Configurações</div>
+        </nav>
+    </div>
+
+    <main>
+        <section id="secao-pedidos-ativos" class="view-section">
+            <h2>Centro de Comandos: Pedidos Ativos</h2>
+            <div class="grid-layout">
+                <div class="glass-card">
+                    <h3 style="color:var(--gold); font-family:'Cinzel';">1. Localizar Cliente</h3>
+                    <div class="form-row">
+                        <input type="text" id="busca-pedido-cli" placeholder="Nome ou Telefone do Súdito..." onkeyup="buscarClientePedido()">
+                    </div>
+                    <div id="info-cliente-pedido" class="glass-card" style="background: rgba(255,215,0,0.05); margin-top:10px; font-size: 0.85rem; display:none; border-color: var(--gold-dark);">
+                        </div>
+                    
+                    <h3 style="color:var(--gold); font-family:'Cinzel'; margin-top:20px;">2. Itens do Banquete</h3>
+                    <div id="lista-cardapio-pedidos" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-height: 300px; overflow-y: auto; padding: 10px;">
+                        </div>
+                </div>
+
+                <div class="glass-card">
+                    <h3 style="color:var(--gold); font-family:'Cinzel';">Resumo do Pedido</h3>
+                    <div id="carrinho-itens" style="min-height: 150px; border-bottom: 1px solid var(--glass-border); margin-bottom: 15px;">
+                        <p style="color:#888; font-size: 0.8rem;">Nenhum item adicionado...</p>
+                    </div>
+                    <div id="total-pedido" style="font-size: 1.2rem; color: var(--gold); font-weight: bold; text-align: right; margin-bottom: 15px;">
+                        TOTAL: R$ 0,00
+                    </div>
+                    <button class="btn-save" onclick="finalizarPedido()">Finalizar e Gerar Protocolo</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="secao-motoboy" class="view-section">
+            <h2>Gestão de Mensageiros Reais</h2>
+            <div class="grid-layout">
+                <div class="glass-card">
+                    <h3 id="moto-form-title" style="color:var(--gold); margin-top:0; font-family:'Cinzel'; font-size: 1rem;">Cadastrar Motoboy</h3>
+                    <input type="hidden" id="edit-moto-index" value="-1">
+                    
+                    <div class="form-group"><label>Nome Completo *</label><input type="text" id="moto-nome" placeholder="Nome do Entregador"></div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>DDD</label>
+                            <select id="moto-ddd">
+                                <option value="13">13 (Litoral)</option>
+                                <option value="11">11 (Capital)</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>WhatsApp *</label><input type="text" id="moto-tel" placeholder="Somente números"></div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group"><label>CNH</label><input type="text" id="moto-cnh" placeholder="Nº da Carteira"></div>
+                        <div class="form-group"><label>Validade CNH</label><input type="date" id="moto-cnh-val"></div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group"><label>Placa Moto</label><input type="text" id="moto-placa" placeholder="AAA-0000"></div>
+                        <div class="form-group"><label>Senha de Acesso</label><input type="password" id="moto-senha" placeholder="Para uso futuro"></div>
+                    </div>
+
+                    <div class="form-group"><label>Chave PIX</label><input type="text" id="moto-pix" placeholder="E-mail, CPF ou Celular"></div>
+                    
+                    <div class="form-group"><label>Endereço Completo</label><textarea id="moto-end" rows="2"></textarea></div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Status Inicial</label>
+                            <select id="moto-status">
+                                <option value="disponivel">Disponível</option>
+                                <option value="entrega">Em Entrega</option>
+                                <option value="folga">Em Folga</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Taxa Base (R$)</label><input type="number" id="moto-taxa" value="7.00"></div>
+                    </div>
+
+                    <button class="btn-save" onclick="salvarMotoboy()">Cadastrar Mensageiro</button>
+                </div>
+                
+                <div class="glass-card">
+                    <input type="text" id="busca-moto" onkeyup="filtrarMotoboy()" placeholder="Pesquisar mensageiro...">
+                    <div id="lista-motoboys"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="secao-clientes" class="view-section active">
+            <div id="aniv-box" class="alert-aniv">
+                👑 <strong style="color:var(--gold)">Protocolo de Festividades:</strong> Há clientes completando ciclo de vida hoje! Prepare as honrarias.
+            </div>
+            <h2>Gestão de Clientes VIP</h2>
+            <div class="grid-layout">
+                <div class="glass-card">
+                    <h3 id="form-title" style="color:var(--gold); margin-top:0; font-family:'Cinzel'; font-size: 1rem;">Cadastrar Novo Súdito</h3>
+                    <input type="hidden" id="edit-index" value="-1">
+                    <div class="form-group"><label>Nome Completo *</label><input type="text" id="nome" placeholder="Nome do Cliente"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>WhatsApp *</label><input type="text" id="tel" onfocus="checkWhatsPre()" onblur="formatarWhats()"></div>
+                        <div class="form-group"><label>Aniversário</label><input type="date" id="nascimento"></div>
+                    </div>
+                    <div class="form-row">
+                        <div style="flex: 1;"><label>CEP</label><input type="text" id="cep" onblur="buscaCEP()"></div>
+                        <div style="flex: 2;"><label>Rua</label><input type="text" id="rua"></div>
+                    </div>
+                    <div class="form-row">
+                        <div style="flex: 1;"><label>Nº</label><input type="text" id="numero"></div>
+                        <div style="flex: 2;"><label>Bairro</label><input type="text" id="bairro"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Origem</label>
+                        <select id="origem">
+                            <option value="WhatsApp">WhatsApp</option><option value="Instagram">Instagram</option><option value="iFood">iFood</option><option value="Google">Google</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Observações</label><textarea id="obs" rows="3"></textarea></div>
+                    <button class="btn-save" onclick="salvarCliente()">Salvar no Sistema</button>
+                </div>
+                <div class="glass-card">
+                    <input type="text" id="busca" onkeyup="filtrar()" placeholder="Pesquisar cliente...">
+                    <div id="lista-clientes"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="secao-cardapio" class="view-section">
+            <h2>Cardápio Real</h2>
+            <div class="grid-layout">
+                <div class="glass-card">
+                    <h3 id="cardapio-form-title" style="color:var(--gold); margin-top:0; font-family:'Cinzel'; font-size: 1rem;">Adicionar Iguaria</h3>
+                    <input type="hidden" id="edit-prato-index" value="-1">
+                    <div class="form-group">
+                        <label>Foto do Prato</label>
+                        <div id="img-preview" style="width: 100%; height: 120px; border: 2px dashed var(--glass-border); display: flex; align-items: center; justify-content: center; background-size: cover; background-position: center; border-radius: 8px; margin-bottom: 10px;">Clique para selecionar</div>
+                        <input type="file" id="foto-prato" accept="image/*" style="display:none" onchange="previewImage(this)">
+                        <button type="button" class="btn-edit" style="width:100%; margin-bottom:15px" onclick="document.getElementById('foto-prato').click()">Carregar Imagem</button>
+                    </div>
+                    <div class="form-group"><label>Nome do Prato *</label><input type="text" id="nome-prato"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Categoria</label><select id="cat-prato"><option value="AVES">Aves</option><option value="BOVINOS">Bovinos</option><option value="CHARCUTARIA">Charcutaria</option><option value="VEGETARIANOS">Vegetarianos</option><option value="BEBIDAS">Bebidas</option><option value="OUTROS">Outros</option></select></div>
+                        <div class="form-group"><label>Preço (R$)</label><input type="number" step="0.01" id="preco-prato"></div>
+                    </div>
+                    <div class="form-group"><label>Descrição</label><textarea id="desc-prato" rows="3"></textarea></div>
+                    <button class="btn-save" onclick="salvarPrato()">Gravar no Cardápio</button>
+                </div>
+                <div class="glass-card">
+                    <input type="text" id="busca-prato" onkeyup="filtrarCardapio()" placeholder="Procurar no cardápio...">
+                    <div id="lista-cardapio"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="secao-estoque" class="view-section">
+            <div id="stock-alert-box" class="alert-stock">⚠️ REPOSIÇÃO NECESSÁRIA!</div>
+            <h2>Estoque Inteligente</h2>
+            <div class="grid-layout">
+                <div class="glass-card">
+                    <h3>Ajustar Nível</h3>
+                    <div class="form-group"><label>Item</label><input type="text" id="stock-nome" readonly></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Qtd</label><input type="number" id="stock-qtd"></div>
+                        <div class="form-group"><label>Mínimo</label><input type="number" id="stock-min"></div>
+                    </div>
+                    <button class="btn-save" onclick="atualizarEstoque()">Atualizar</button>
+                </div>
+                <div class="glass-card">
+                    <input type="text" id="busca-estoque" onkeyup="filtrarEstoque()" placeholder="Pesquisar estoque...">
+                    <div id="lista-estoque"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="secao-marketing" class="view-section">
+            <h2>Marketing Imperial & IA</h2>
+            <div class="grid-layout">
+                <div class="glass-card">
+                    <h3 style="color:var(--gold); margin-top:0; font-family:'Cinzel';">Criar Campanha</h3>
+                    <div class="form-group">
+                        <label>Escolher do Cardápio</label>
+                        <select id="mkt-prato-select" onchange="atualizarPrecoMkt()">
+                            <option value="">Selecione um prato...</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Preço Atual</label><input type="text" id="mkt-preco-orig" readonly style="opacity:0.6"></div>
+                        <div class="form-group"><label>Preço PROMO</label><input type="number" id="mkt-preco-promo" placeholder="Ex: 24.90"></div>
+                    </div>
+                    <button class="btn-save btn-ia" onclick="gerarTextoIA()">✨ Gerar História Divertida (IA)</button>
+                    <div class="form-group" style="margin-top:15px">
+                        <label>Mensagem para WhatsApp</label>
+                        <textarea id="mkt-mensagem" rows="6"></textarea>
+                    </div>
+                    <button class="btn-save" style="background:var(--whatsapp); color:white" onclick="iniciarDisparo()">🚀 Preparar Disparos VIP</button>
+                </div>
+                <div class="glass-card">
+                    <h3 style="color:var(--gold); margin-top:0; font-family:'Cinzel';">Fila de Envios</h3>
+                    <div id="mkt-status-lista">
+                        <p style="font-size: 0.8rem; color: #aaa;">Selecione um prato e gere a mensagem para carregar os clientes.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="secao-disparo" class="view-section">
+            <h2>Disparo Automático Agendado</h2>
+            <div class="grid-layout">
+                <div class="glass-card">
+                    <div class="status-robot">
+                        <div class="pulse-ai"></div>
+                        <div>
+                            <span id="txt-status-ia" style="color:var(--ai-glow); font-weight:bold; font-size:0.8rem;">IA EM MONITORAMENTO</span>
+                            <p id="txt-timer" style="margin:5px 0 0; font-size:0.7rem; opacity:0.7;">Aguardando horários: 11:30 ou 18:30</p>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card" style="background: rgba(0,0,0,0.2); margin-top:10px;">
+                        <label>PRÓXIMO DISPARO PREVISTO:</label>
+                        <div id="proximo-horario" style="font-size: 1.5rem; font-family:'Cinzel'; color:var(--gold);">--:--</div>
+                    </div>
+
+                    <p style="font-size:0.7rem; color:var(--warning); margin-top:20px;">
+                        ⚠️ IMPORTANTE: Deixe esta aba aberta para que o robô possa processar os envios nos horários programados.
+                    </p>
+                </div>
+                
+                <div class="glass-card">
+                    <h3 style="color:var(--gold); font-family:'Cinzel';">Log de Automação</h3>
+                    <div id="log-disparo" style="height: 300px; overflow-y: auto; font-family: monospace; font-size: 0.75rem; color: #88eeff; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 10px;">
+                        > Sistema VOU iniciado...<br>
+                        > Monitorando base de clientes...
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const WHATSAPP_RESTAURANTE = "5513991375694";
+        const DDD_PADRAO = "13";
+
+        // --- NAVEGAÇÃO ---
+        function showSection(section) {
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            
+            const secoes = {
+                'clientes': 'secao-clientes',
+                'cardapio': 'secao-cardapio',
+                'estoque': 'secao-estoque',
+                'motoboy': 'secao-motoboy',
+                'marketing': 'secao-marketing',
+                'disparo': 'secao-disparo',
+                'pedidos': 'secao-pedidos-ativos'
+            };
+
+            if(secoes[section]) {
+                document.getElementById(secoes[section]).classList.add('active');
+                if (document.getElementById('menu-' + section)) {
+                    document.getElementById('menu-' + section).classList.add('active');
+                }
+                
+                if(section === 'estoque') renderizarEstoque();
+                if(section === 'motoboy') renderizarMotoboys();
+                if(section === 'marketing') mktInit();
+                if(section === 'pedidos') {
+                    atualizarUltimoCliente();
+                    renderizarCardapioParaPedidos();
+                }
+            }
+        }
+
+        // --- LÓGICA DE PEDIDOS ATIVOS ---
+        let carrinho = [];
+        let clienteSelecionado = null;
+
+        function atualizarUltimoCliente() {
+            if (clientes.length > 0) {
+                const ultimo = clientes[clientes.length - 1];
+                selecionarClienteParaPedido(ultimo);
+                logIA("Sincronizado com o último súdito registrado.");
+            }
+        }
+
+        function buscarClientePedido() {
+            const termo = document.getElementById('busca-pedido-cli').value.toLowerCase();
+            if(termo.length < 3) return;
+            
+            const encontrado = clientes.find(c => c.nome.toLowerCase().includes(termo) || c.tel.includes(termo));
+            if (encontrado) {
+                selecionarClienteParaPedido(encontrado);
+            } else {
+                if(confirm("Súdito não localizado. Deseja ir para o Cadastro VIP?")) {
+                    showSection('clientes');
+                }
+            }
+        }
+
+        function selecionarClienteParaPedido(c) {
+            clienteSelecionado = c;
+            const box = document.getElementById('info-cliente-pedido');
+            box.style.display = 'block';
+            box.innerHTML = `
+                <strong style="color:var(--gold)">${c.nome}</strong><br>
+                📍 ${c.rua}, ${c.numero} - ${c.bairro}<br>
+                📱 WhatsApp: ${c.tel}<br>
+                📝 Obs: ${c.obs || 'Sem observações'}
+            `;
+        }
+
+        function renderizarCardapioParaPedidos() {
+            const container = document.getElementById('lista-cardapio-pedidos');
+            container.innerHTML = '';
+            cardapio.forEach((p, i) => {
+                const div = document.createElement('div');
+                div.className = 'glass-card';
+                div.style = 'padding: 10px; cursor: pointer; text-align: center; font-size: 0.8rem; border-color: rgba(255,215,0,0.1)';
+                div.innerHTML = `<strong>${p.nome}</strong><br>R$ ${p.preco.toFixed(2)}`;
+                div.onclick = () => adicionarAoCarrinho(p);
+                container.appendChild(div);
+            });
+        }
+
+        function adicionarAoCarrinho(prato) {
+            const itemExistente = carrinho.find(i => i.nome === prato.nome);
+            if (itemExistente) {
+                itemExistente.qtd++;
+            } else {
+                carrinho.push({ ...prato, qtd: 1 });
+            }
+            renderizarCarrinho();
+        }
+
+        function alterarQtd(nome, delta) {
+            const item = carrinho.find(i => i.nome === nome);
+            if (item) {
+                item.qtd += delta;
+                if (item.qtd <= 0) {
+                    carrinho = carrinho.filter(i => i.nome !== nome);
+                }
+            }
+            renderizarCarrinho();
+        }
+
+        function renderizarCarrinho() {
+            const container = document.getElementById('carrinho-itens');
+            const totalBox = document.getElementById('total-pedido');
+            container.innerHTML = '';
+            let total = 0;
+
+            if(carrinho.length === 0) {
+                container.innerHTML = '<p style="color:#888; font-size: 0.8rem;">Nenhum item adicionado...</p>';
+            }
+
+            carrinho.forEach(item => {
+                const subtotal = item.preco * item.qtd;
+                total += subtotal;
+                const div = document.createElement('div');
+                div.style = 'display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.85rem; padding: 5px; background: rgba(255,255,255,0.05); border-radius: 5px;';
+                div.innerHTML = `
+                    <span style="flex:1">${item.nome}</span>
+                    <div style="display: flex; align-items: center;">
+                        <button onclick="event.stopPropagation(); alterarQtd('${item.nome}', -1)" style="background:none; border:1px solid var(--gold); color:var(--gold); border-radius:4px; width:22px; cursor:pointer">-</button>
+                        <span style="margin: 0 10px; min-width: 20px; text-align: center;">${item.qtd}</span>
+                        <button onclick="event.stopPropagation(); alterarQtd('${item.nome}', 1)" style="background:none; border:1px solid var(--gold); color:var(--gold); border-radius:4px; width:22px; cursor:pointer">+</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            totalBox.innerText = `TOTAL: R$ ${total.toFixed(2)}`;
+        }
+
+        function finalizarPedido() {
+            if (!clienteSelecionado || carrinho.length === 0) return alert("Selecione um cliente e ao menos um item!");
+            alert("Pedido de " + clienteSelecionado.nome + " finalizado com sucesso!");
+            carrinho = [];
+            renderizarCarrinho();
+        }
+
+        // --- MOTOBOYS ---
+        let motoboys = JSON.parse(localStorage.getItem('casa_imperial_motoboys')) || [];
+
+        function salvarMotoboy() {
+            const index = document.getElementById('edit-moto-index').value;
+            const ddd = document.getElementById('moto-ddd').value;
+            const num = document.getElementById('moto-tel').value.replace(/\D/g, '');
+            
+            const moto = {
+                nome: document.getElementById('moto-nome').value,
+                tel: "55" + ddd + num,
+                cnh: document.getElementById('moto-cnh.value'),
+                cnh_val: document.getElementById('moto-cnh-val').value,
+                placa: document.getElementById('moto-placa').value,
+                senha: document.getElementById('moto-senha').value,
+                pix: document.getElementById('moto-pix').value,
+                end: document.getElementById('moto-end').value,
+                status: document.getElementById('moto-status').value,
+                taxa: document.getElementById('moto-taxa').value
+            };
+
+            if (!moto.nome || num.length < 8) return alert("Nome e Telefone válidos são obrigatórios!");
+
+            if (index === "-1") {
+                motoboys.push(moto);
+            } else {
+                motoboys[index] = moto;
+                document.getElementById('edit-moto-index').value = "-1";
+            }
+
+            localStorage.setItem('casa_imperial_motoboys', JSON.stringify(motoboys));
+            limparMotoboy();
+            renderizarMotoboys();
+            alert("Mensageiro registrado com sucesso!");
+        }
+
+        function renderizarMotoboys(l = motoboys) {
+            const container = document.getElementById('lista-motoboys');
+            container.innerHTML = '';
+            l.forEach((m, i) => {
+                const div = document.createElement('div');
+                div.className = 'moto-card';
+                let corStatus = m.status === 'disponivel' ? '#00ff00' : (m.status === 'entrega' ? '#ffa500' : '#888');
+                
+                div.innerHTML = `
+                    <div class="info-text">
+                        <h4 style="margin:0">${m.nome}</h4>
+                        <p style="font-size:0.7rem; color:${corStatus}">● ${m.status.toUpperCase()}</p>
+                        <p style="font-size:0.75rem; opacity:0.7">📱 ${m.tel} | 🏍️ ${m.placa}</p>
+                    </div>
+                    <div class="actions">
+                        <button class="btn-edit" onclick="editarMotoboy(${i})">Editar</button>
+                        <button class="btn-del" onclick="excluirMotoboy(${i})">X</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function editarMotoboy(i) {
+            const m = motoboys[i];
+            document.getElementById('edit-moto-index').value = i;
+            document.getElementById('moto-nome').value = m.nome;
+            document.getElementById('moto-tel').value = m.tel.substring(4);
+            document.getElementById('moto-cnh').value = m.cnh;
+            document.getElementById('moto-cnh-val').value = m.cnh_val;
+            document.getElementById('moto-placa').value = m.placa;
+            document.getElementById('moto-senha').value = m.senha;
+            document.getElementById('moto-pix').value = m.pix;
+            document.getElementById('moto-end').value = m.end;
+            document.getElementById('moto-status').value = m.status;
+            document.getElementById('moto-taxa').value = m.taxa;
+            document.getElementById('moto-form-title').innerText = "Editar Mensageiro";
+        }
+
+        function excluirMotoboy(i) {
+            if(confirm("Deseja remover este mensageiro do reino?")) {
+                motoboys.splice(i, 1);
+                localStorage.setItem('casa_imperial_motoboys', JSON.stringify(motoboys));
+                renderizarMotoboys();
+            }
+        }
+
+        function filtrarMotoboy() {
+            const t = document.getElementById('busca-moto').value.toLowerCase();
+            renderizarMotoboys(motoboys.filter(m => m.nome.toLowerCase().includes(t)));
+        }
+
+        function limparMotoboy() {
+            document.querySelectorAll('#secao-motoboy input, #secao-motoboy textarea').forEach(i => i.value='');
+            document.getElementById('moto-taxa').value = "7.00";
+            document.getElementById('moto-form-title').innerText = "Cadastrar Motoboy";
+        }
+
+        // --- CLIENTES ---
+        let clientes = JSON.parse(localStorage.getItem('casa_imperial_clientes')) || [];
+        function checkWhatsPre() { let c = document.getElementById('tel'); if (c.value === "") c.value = "55" + DDD_PADRAO; }
+        function formatarWhats() { let c = document.getElementById('tel'); let v = c.value.replace(/\D/g, ''); if (v.length > 0 && !v.startsWith('55')) v = '55' + DDD_PADRAO + v; c.value = v; }
+        async function buscaCEP() {
+            const cep = document.getElementById('cep').value.replace(/\D/g, '');
+            if (cep.length === 8) {
+                const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                const data = await res.json();
+                if (!data.erro) {
+                    document.getElementById('rua').value = data.logradouro;
+                    document.getElementById('bairro').value = data.bairro;
+                    document.getElementById('numero').focus();
+                }
+            }
+        }
+        function salvarCliente() {
+            const index = document.getElementById('edit-index').value;
+            const cli = {
+                nome: document.getElementById('nome').value, tel: document.getElementById('tel').value,
+                nascimento: document.getElementById('nascimento').value, rua: document.getElementById('rua').value,
+                numero: document.getElementById('numero').value, bairro: document.getElementById('bairro').value,
+                origem: document.getElementById('origem').value, obs: document.getElementById('obs').value
+            };
+            if (!cli.nome || !cli.tel) return alert("Nome e WhatsApp obrigatórios.");
+            if (index === "-1") clientes.push(cli); else { clientes[index] = cli; document.getElementById('edit-index').value = "-1"; }
+            localStorage.setItem('casa_imperial_clientes', JSON.stringify(clientes));
+            limparClientes(); renderizarClientes();
+        }
+        function renderizarClientes(l = clientes) {
+            const container = document.getElementById('lista-clientes'); container.innerHTML = '';
+            l.forEach((c, i) => {
+                const div = document.createElement('div');
+                div.className = 'client-card';
+                div.innerHTML = `<div class="info-text"><h4>${c.nome}</h4><p>📱 ${c.tel}</p></div>
+                    <div class="actions"><button class="btn-edit" onclick="editarCliente(${i})">Editar</button><button class="btn-del" onclick="excluirCliente(${i})">X</button></div>`;
+                container.appendChild(div);
+            });
+            verificarAniv();
+        }
+        function editarCliente(i) {
+            const c = clientes[i]; document.getElementById('edit-index').value = i;
+            document.getElementById('nome').value = c.nome; document.getElementById('tel').value = c.tel;
+            document.getElementById('nascimento').value = c.nascimento; document.getElementById('rua').value = c.rua;
+            document.getElementById('numero').value = c.numero; document.getElementById('bairro').value = c.bairro;
+            document.getElementById('origem').value = c.origem; document.getElementById('obs').value = c.obs;
+        }
+        function excluirCliente(i) { if(confirm("Excluir súdito?")) { clientes.splice(i,1); localStorage.setItem('casa_imperial_clientes', JSON.stringify(clientes)); renderizarClientes(); } }
+        function filtrar() { const t = document.getElementById('busca').value.toLowerCase(); renderizarClientes(clientes.filter(c => c.nome.toLowerCase().includes(t))); }
+        function limparClientes() { document.querySelectorAll('#secao-clientes input, #secao-clientes textarea').forEach(i => i.value=''); }
+        function verificarAniv() {
+            const hoje = new Date(); const dia = hoje.getDate(); const mes = hoje.getMonth() + 1;
+            const tem = clientes.some(c => { if(!c.nascimento) return false; const d = new Date(c.nascimento + "T00:00:00"); return d.getDate() === dia && (d.getMonth()+1) === mes; });
+            const box = document.getElementById('aniv-box'); if(box) box.style.display = tem ? 'block' : 'none';
+        }
+
+        // --- CARDÁPIO ---
+        let cardapio = JSON.parse(localStorage.getItem('casa_imperial_cardapio')) || [];
+        let currentFotoBase64 = "";
+
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    document.getElementById('img-preview').style.backgroundImage = `url(${e.target.result})`;
+                    document.getElementById('img-preview').innerText = "";
+                    currentFotoBase64 = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function salvarPrato() {
+            const index = document.getElementById('edit-prato-index').value;
+            const prato = {
+                nome: document.getElementById('nome-prato').value,
+                preco: parseFloat(document.getElementById('preco-prato').value) || 0,
+                cat: document.getElementById('cat-prato').value,
+                desc: document.getElementById('desc-prato').value,
+                foto: currentFotoBase64
+            };
+            if (!prato.nome) return alert("Nome obrigatório");
+            if (index === "-1") cardapio.push(prato); else { cardapio[index] = prato; document.getElementById('edit-prato-index').value = "-1"; }
+            localStorage.setItem('casa_imperial_cardapio', JSON.stringify(cardapio));
+            sincronizarEstoque(); limparCardapio(); renderizarCardapio();
+        }
+
+        function renderizarCardapio(lista = cardapio) {
+            const container = document.getElementById('lista-cardapio'); container.innerHTML = '';
+            lista.forEach((p, i) => {
+                const div = document.createElement('div');
+                div.className = 'prato-card';
+                div.innerHTML = `<div><h4>${p.nome} - R$ ${p.preco.toFixed(2)}</h4></div>
+                <div class="actions"><button class="btn-edit" onclick="editarPrato(${i})">Editar</button></div>`;
+                container.appendChild(div);
+            });
+        }
+        function editarPrato(i) {
+            const p = cardapio[i]; document.getElementById('edit-prato-index').value = i;
+            document.getElementById('nome-prato').value = p.nome; document.getElementById('preco-prato').value = p.preco;
+            document.getElementById('cat-prato').value = p.cat; document.getElementById('desc-prato').value = p.desc;
+        }
+        function filtrarCardapio() { const t = document.getElementById('busca-prato').value.toLowerCase(); renderizarCardapio(cardapio.filter(p => p.nome.toLowerCase().includes(t))); }
+        function limparCardapio() { document.querySelectorAll('#secao-cardapio input, #secao-cardapio textarea').forEach(i => i.value=''); document.getElementById('img-preview').style.backgroundImage = ""; currentFotoBase64 = ""; }
+
+        // --- ESTOQUE ---
+        let estoque = JSON.parse(localStorage.getItem('casa_imperial_estoque')) || {};
+        function sincronizarEstoque() {
+            cardapio.forEach(p => { if (!estoque[p.nome]) estoque[p.nome] = { qtd: 0, min: 3 }; });
+            localStorage.setItem('casa_imperial_estoque', JSON.stringify(estoque));
+        }
+        function renderizarEstoque() {
+            sincronizarEstoque();
+            const container = document.getElementById('lista-estoque'); container.innerHTML = '';
+            cardapio.forEach(p => {
+                const d = estoque[p.nome] || {qtd:0, min:3};
+                const div = document.createElement('div');
+                div.className = 'estoque-card';
+                div.innerHTML = `<div><h4>${p.nome}</h4><p>Qtd: ${d.qtd}</p></div>
+                <button class="btn-edit" onclick="selecionarParaAjuste('${p.nome}')">Ajustar</button>`;
+                container.appendChild(div);
+            });
+        }
+        function selecionarParaAjuste(n) { const d = estoque[n]; document.getElementById('stock-nome').value = n; document.getElementById('stock-qtd').value = d.qtd; document.getElementById('stock-min').value = d.min; }
+        function atualizarEstoque() {
+            const n = document.getElementById('stock-nome').value;
+            estoque[n] = { qtd: parseInt(document.getElementById('stock-qtd').value), min: parseInt(document.getElementById('stock-min').value) };
+            localStorage.setItem('casa_imperial_estoque', JSON.stringify(estoque)); renderizarEstoque();
+        }
+
+        // --- MARKETING IA ---
+        function mktInit() {
+            const select = document.getElementById('mkt-prato-select');
+            select.innerHTML = '<option value="">Selecione um prato...</option>';
+            cardapio.forEach((p, i) => {
+                let opt = document.createElement('option');
+                opt.value = i; opt.text = p.nome; select.add(opt);
+            });
+        }
+        function atualizarPrecoMkt() {
+            const idx = document.getElementById('mkt-prato-select').value;
+            if(idx !== "") document.getElementById('mkt-preco-orig').value = "R$ " + cardapio[idx].preco.toFixed(2);
+        }
+        function gerarTextoIA() {
+            const idx = document.getElementById('mkt-prato-select').value;
+            const precoPromo = document.getElementById('mkt-preco-promo').value;
+            if(!idx || !precoPromo) return alert("Escolha o prato e o preço da promoção!");
+            const prato = cardapio[idx];
+            const historias = [
+                `👑 *DECRETO REAL:* Nobre cliente, hoje o chef da Casa Imperial acordou de muito bom humor! 👨‍🍳\n\nO nosso famoso *${prato.nome}* desceu do trono e está com preço de plebeu! De R$ ${prato.preco.toFixed(2)} por apenas *R$ ${precoPromo}*! 😱\n\nNão deixe seu paladar esperando! Peça agora e receba com honrarias! 🏰🛵`,
+                `🦁 *A CASA IMPERIAL CONVOCA:* Você já sentiu esse aroma? É o *${prato.nome}* saindo agora! 🔥\n\nPromoção Relâmpago: Só *R$ ${precoPromo}*! 💸\n\nCorre porque até o Rei quer esse! 🏃‍♂️💨`,
+                `✨ *MOMENTO VIP:* Olá! Viemos alegrar seu dia com uma notícia deliciosa! 🥳\n\nO queridinho *${prato.nome}* está em festa! Hoje ele sai por apenas *R$ ${precoPromo}*! 🎈\n\nClique e peça essa alegria em forma de comida! 🥂`
+            ];
+            document.getElementById('mkt-mensagem').value = historias[Math.floor(Math.random() * historias.length)];
+        }
+        function iniciarDisparo() {
+            const msg = document.getElementById('mkt-mensagem').value;
+            if(!msg || clientes.length === 0) return alert("Gere a mensagem e verifique se há clientes!");
+            const container = document.getElementById('mkt-status-lista');
+            container.innerHTML = '<h4>Lista de Disparo VIP:</h4>';
+            clientes.forEach(c => {
+                const div = document.createElement('div');
+                div.className = 'client-card';
+                const linkWa = `https://wa.me/${c.tel}?text=${encodeURIComponent("Olá " + c.nome + "! " + msg + "\n\n👉 Pedir aqui: https://wa.me/" + WHATSAPP_RESTAURANTE)}`;
+                div.innerHTML = `<span><strong>${c.nome}</strong></span><a href="${linkWa}" target="_blank" class="btn-whatsapp">Enviar Agora</a>`;
+                container.appendChild(div);
+            });
+        }
+
+        // --- DISPARO AUTOMÁTICO IA ---
+        let disparoExecutadoHoje = { matutino: false, vespertino: false };
+
+        function logIA(msg) {
+            const log = document.getElementById('log-disparo');
+            const agora = new Date().toLocaleTimeString();
+            if(log) {
+                log.innerHTML += `<br>> [${agora}] ${msg}`;
+                log.scrollTop = log.scrollHeight;
+            }
+        }
+
+        function gerarMensagemIAAutomatica(tipo) {
+            const frasesAlmoco = [
+                "👑 O banquete real de almoço está servido! Já garantiu sua mesa ou seu delivery?",
+                "🦁 Bateu a fome do meio-dia? A Casa Imperial preparou delícias para o seu almoço ser majestoso!",
+                "✨ Nobre cliente, seu paladar merece o melhor! O chef já está a postos para o seu almoço."
+            ];
+            const frasesJantar = [
+                "🌙 O sol se põe e a fome de um rei aparece! O que vamos jantar hoje na Casa Imperial?",
+                "🥂 Para fechar o dia com chave de ouro: que tal uma iguaria imperial no seu jantar?",
+                "🏰 A noite pede um sabor especial. Já pensou em pedir Casa Imperial hoje?"
+            ];
+            const base = tipo === 'almoco' ? frasesAlmoco : frasesJantar;
+            return base[Math.floor(Math.random() * base.length)];
+        }
+
+        function executarRoboDisparo() {
+            const agora = new Date();
+            const hora = agora.getHours();
+            const min = agora.getMinutes();
+            const seg = agora.getSeconds();
+            const horaFormatada = `${hora.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}`;
+
+            if (hora === 0 && min === 0) { disparoExecutadoHoje = { matutino: false, vespertino: false }; }
+
+            const timerDisp = document.getElementById('txt-timer');
+            if(timerDisp) timerDisp.innerText = `Relógio do Sistema: ${horaFormatada}:${seg.toString().padStart(2, '0')}`;
+
+            if (hora === 11 && min === 30 && !disparoExecutadoHoje.matutino) {
+                processarEnviosMassa("almoco");
+                disparoExecutadoHoje.matutino = true;
+            }
+
+            if (hora === 18 && min === 30 && !disparoExecutadoHoje.vespertino) {
+                processarEnviosMassa("jantar");
+                disparoExecutadoHoje.vespertino = true;
+            }
+
+            let proximo = "11:30";
+            if (hora >= 11 && (hora < 18 || (hora === 18 && min < 30))) proximo = "18:30";
+            const proxH = document.getElementById('proximo-horario');
+            if(proxH) proxH.innerText = proximo;
+        }
+
+        async function processarEnviosMassa(tipo) {
+            logIA(`INICIANDO DISPARO DE ${tipo.toUpperCase()}...`);
+            if (clientes.length === 0) {
+                logIA("ERRO: Nenhum cliente na base para disparar.");
+                return;
+            }
+
+            const msgBase = gerarMensagemIAAutomatica(tipo);
+            
+            for (let i = 0; i < clientes.length; i++) {
+                const c = clientes[i];
+                const msgFinal = `Olá ${c.nome}! ${msgBase}\n\n👉 Peça aqui: https://wa.me/${WHATSAPP_RESTAURANTE}`;
+                const link = `https://wa.me/${c.tel}?text=${encodeURIComponent(msgFinal)}`;
+                logIA(`Enviando para: ${c.nome}...`);
+                window.open(link, '_blank');
+                await new Promise(resolve => setTimeout(resolve, 3000));
+            }
+            logIA(`✅ DISPARO DE ${tipo.toUpperCase()} CONCLUÍDO COM SUCESSO!`);
+        }
+
+        // Iniciar Monitoramento
+        setInterval(executarRoboDisparo, 1000);
+
+        // Inicialização Geral
+        window.onload = () => {
+            renderizarClientes();
+            renderizarCardapio();
+            renderizarMotoboys();
+        };
+    </script>
+</body>
+</html>
